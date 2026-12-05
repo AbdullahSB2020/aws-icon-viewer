@@ -123,6 +123,26 @@ attributes and ZIP entry names use the raw, unencoded name.
 | `pnpm build` | Production build into `dist/` (self-contained, ~23 MB with icons) |
 | `pnpm manifest` | Regenerate `src/data/icons.json` only |
 | `pnpm typecheck` | `tsc --noEmit` |
+| `pnpm test` | Unit tests (Vitest, jsdom), once |
+| `pnpm test:watch` | Unit tests in watch mode |
+| `pnpm test:e2e` | Browser tests (Playwright, Chromium) against the dev server |
 
 Re-run `pnpm manifest` after dropping in a newer AWS icon release; it prints the
 per-family counts and fails loudly if anything no longer parses.
+
+## Tests
+
+Unit tests live next to the code they cover as `src/**/*.test.ts` and run in
+jsdom. Browser tests live in `e2e/` and drive the real app in Chromium.
+
+`pnpm test:e2e` starts the dev server on port 5273, or reuses the one you
+already have running there. To run against a fresh server beside yours, pick
+another port:
+
+```bash
+E2E_PORT=5299 pnpm test:e2e
+```
+
+First run on a new machine: `pnpm exec playwright install chromium`. A failed
+browser test keeps its trace in `test-results/`; open it with
+`pnpm exec playwright show-trace <path>`.
