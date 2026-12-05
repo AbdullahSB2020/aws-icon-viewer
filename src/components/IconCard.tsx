@@ -1,5 +1,5 @@
 import { memo, useMemo, useState } from 'react'
-import { Check, Copy, Download } from 'lucide-react'
+import { Check, Copy, Download, Star } from 'lucide-react'
 import type { FileKind, IconRecord, IconSize } from '../types'
 import { iconUrl, rawName, resolveFile } from '../lib/urls'
 import { copySvgSource, downloadFile } from '../lib/download'
@@ -7,13 +7,24 @@ import { copySvgSource, downloadFile } from '../lib/download'
 interface Props {
   icon: IconRecord
   selected: boolean
+  favorite: boolean
   preferDark: boolean
   sizePref: IconSize | 'auto'
   onToggle: (id: string, shiftKey: boolean) => void
   onOpen: (id: string) => void
+  onToggleFavorite: (id: string) => void
 }
 
-function IconCardImpl({ icon, selected, preferDark, sizePref, onToggle, onOpen }: Props) {
+function IconCardImpl({
+  icon,
+  selected,
+  favorite,
+  preferDark,
+  sizePref,
+  onToggle,
+  onOpen,
+  onToggleFavorite,
+}: Props) {
   const [copied, setCopied] = useState(false)
   const file = useMemo(
     () => resolveFile(icon, preferDark, sizePref),
@@ -48,6 +59,9 @@ function IconCardImpl({ icon, selected, preferDark, sizePref, onToggle, onOpen }
       tabIndex={0}
       onClick={() => onOpen(icon.id)}
       onKeyDown={(e) => {
+        // Only the card itself: Enter/Space on a button or link inside it must
+        // reach that control, not be swallowed here and open the detail panel.
+        if (e.target !== e.currentTarget) return
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
           onOpen(icon.id)
@@ -76,6 +90,24 @@ function IconCardImpl({ icon, selected, preferDark, sizePref, onToggle, onOpen }
           }`}
       >
         {selected && <Check className="size-3" strokeWidth={3} />}
+      </button>
+
+      <button
+        type="button"
+        aria-label={favorite ? `Remove ${icon.name} from favorites` : `Add ${icon.name} to favorites`}
+        aria-pressed={favorite}
+        onClick={(e) => {
+          stop(e)
+          onToggleFavorite(icon.id)
+        }}
+        className={`absolute right-1.5 top-1.5 z-10 grid size-6 place-items-center rounded-md transition
+          ${
+            favorite
+              ? 'text-aws'
+              : 'text-zinc-400 opacity-0 hover:text-zinc-700 group-hover:opacity-100 focus-visible:opacity-100 dark:hover:text-zinc-200'
+          }`}
+      >
+        <Star className="size-4" fill={favorite ? 'currentColor' : 'none'} />
       </button>
 
       <div className="checker grid size-16 shrink-0 place-items-center rounded-lg dark:bg-zinc-800/40">
