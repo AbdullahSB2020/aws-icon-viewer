@@ -6,33 +6,33 @@ const EC2 = 'service:Arch_Compute:Amazon-EC2'
 
 const saved = () => JSON.parse(localStorage.getItem(FAVORITES_KEY) ?? 'null')
 const seed = (raw: string) => localStorage.setItem(FAVORITES_KEY, raw)
-const open = () => createFavoritesStore(localStorage)
+const loadStore = () => createFavoritesStore(localStorage)
 
 beforeEach(() => localStorage.clear())
 
 describe('loading', () => {
   it('starts empty when nothing is saved', () => {
-    expect([...open().getSnapshot()]).toEqual([])
+    expect([...loadStore().getSnapshot()]).toEqual([])
   })
 
   it('starts empty when the saved value is not JSON', () => {
     seed('{not json')
-    expect([...open().getSnapshot()]).toEqual([])
+    expect([...loadStore().getSnapshot()]).toEqual([])
   })
 
   it('starts empty when the saved value is not a list', () => {
     seed('{"0":"service:Arch_Compute:AWS-Lambda"}')
-    expect([...open().getSnapshot()]).toEqual([])
+    expect([...loadStore().getSnapshot()]).toEqual([])
   })
 
   it('keeps only the text entries of a mixed list, in order, once each', () => {
     seed(JSON.stringify([EC2, 42, null, { id: LAMBDA }, LAMBDA, EC2]))
-    expect([...open().getSnapshot()]).toEqual([EC2, LAMBDA])
+    expect([...loadStore().getSnapshot()]).toEqual([EC2, LAMBDA])
   })
 
-  it('keeps ids no icon in the current pack has', () => {
+  it('keeps ids no Icon in the current AWS icon release has', () => {
     seed(JSON.stringify(['service:Arch_Gone:Retired-Service', LAMBDA]))
-    const store = open()
+    const store = loadStore()
     expect(store.has('service:Arch_Gone:Retired-Service')).toBe(true)
 
     store.toggle(EC2)
@@ -42,7 +42,7 @@ describe('loading', () => {
 
 describe('toggle', () => {
   it('adds an Icon that is not a Favorite and saves it', () => {
-    const store = open()
+    const store = loadStore()
     store.toggle(LAMBDA)
 
     expect(store.has(LAMBDA)).toBe(true)
@@ -51,7 +51,7 @@ describe('toggle', () => {
 
   it('removes an Icon that is a Favorite and saves that', () => {
     seed(JSON.stringify([LAMBDA, EC2]))
-    const store = open()
+    const store = loadStore()
     store.toggle(LAMBDA)
 
     expect(store.has(LAMBDA)).toBe(false)
@@ -59,12 +59,12 @@ describe('toggle', () => {
   })
 
   it('is what a fresh load sees next time', () => {
-    open().toggle(LAMBDA)
-    expect(open().has(LAMBDA)).toBe(true)
+    loadStore().toggle(LAMBDA)
+    expect(loadStore().has(LAMBDA)).toBe(true)
   })
 
   it('keeps Favorites in the order they were added', () => {
-    const store = open()
+    const store = loadStore()
     store.toggle(EC2)
     store.toggle(LAMBDA)
     expect([...store.getSnapshot()]).toEqual([EC2, LAMBDA])
@@ -80,7 +80,7 @@ describe('toggle', () => {
 
 describe('subscribe', () => {
   it('notifies subscribers on every change, with a new snapshot', () => {
-    const store = open()
+    const store = loadStore()
     const before = store.getSnapshot()
     const onChange = vi.fn()
     store.subscribe(onChange)
@@ -94,12 +94,12 @@ describe('subscribe', () => {
   })
 
   it('returns the same snapshot until something changes', () => {
-    const store = open()
+    const store = loadStore()
     expect(store.getSnapshot()).toBe(store.getSnapshot())
   })
 
   it('stops notifying after unsubscribing', () => {
-    const store = open()
+    const store = loadStore()
     const onChange = vi.fn()
     store.subscribe(onChange)()
 
