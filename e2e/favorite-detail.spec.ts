@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { add, LAMBDA, remove, withFavorites } from './helpers'
+import { add, LAMBDA, NO_FAVORITES, remove, withFavorites } from './helpers'
 
 const panel = (page: Page) => page.getByRole('complementary')
 const grid = (page: Page) => page.getByRole('main')
@@ -80,7 +80,7 @@ test('unfavoriting in the panel inside Favorites removes the card but keeps the 
 
   await remove(panel(page), 'AWS Lambda').click()
 
-  await expect(grid(page).getByText('No favorites yet. Star an icon to keep it here.')).toBeVisible()
+  await expect(grid(page).getByText(NO_FAVORITES)).toBeVisible()
   await expect(panelHeading(page, 'AWS Lambda')).toBeVisible()
   await expect(add(panel(page), 'AWS Lambda')).toHaveAttribute('aria-pressed', 'false')
 })
