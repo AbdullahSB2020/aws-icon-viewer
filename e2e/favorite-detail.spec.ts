@@ -1,7 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { add, remove, withFavorites } from './helpers'
-
-const LAMBDA = 'service:Arch_Compute:AWS-Lambda'
+import { add, LAMBDA, remove, withFavorites } from './helpers'
 
 const panel = (page: Page) => page.getByRole('complementary')
 const grid = (page: Page) => page.getByRole('main')

@@ -248,6 +248,9 @@ export default function App() {
         resultCount={results.length}
         preferDark={preferDark}
         sizePref={sizePref}
+        allFavorite={selectedIcons.every((i) => favorites.has(i.id))}
+        // Only adds: the Selection stays, so the same Icons can still be zipped.
+        onFavorite={() => favoritesStore.addMany(selectedIcons.map((i) => i.id))}
         onSelectAll={() => setSelected(new Set(results.map((i) => i.id)))}
         onClear={() => setSelected(new Set())}
       />

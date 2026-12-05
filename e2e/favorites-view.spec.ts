@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { add, remove, storedFavorites, withFavorites } from './helpers'
+import { add, LAMBDA, remove, storedFavorites, withFavorites } from './helpers'
 
-const LAMBDA = 'service:Arch_Compute:AWS-Lambda'
 const S3 = 'service:Arch_Storage:Amazon-Simple-Storage-Service'
 const AMI = 'resource:Res_Compute:Amazon-EC2_AMI'
 const CLOUD = 'group:AWS-Cloud' // the only one of these with a dark Variant

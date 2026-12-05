@@ -11,6 +11,8 @@ export interface FavoritesStore {
   getSnapshot(): ReadonlySet<string>
   has(id: string): boolean
   toggle(id: string): void
+  /** Adds every id that isn't a Favorite yet and never removes one. Saves and notifies once, and only if something was added. */
+  addMany(ids: Iterable<string>): void
   subscribe(onChange: () => void): () => void
 }
 
@@ -35,6 +37,11 @@ export function createFavoritesStore(storage: Storage): FavoritesStore {
       const next = new Set(current)
       if (!next.delete(id)) next.add(id)
       commit(next)
+    },
+    addMany(ids) {
+      const next = new Set(current)
+      for (const id of ids) next.add(id)
+      if (next.size !== current.size) commit(next)
     },
     subscribe(onChange) {
       listeners.add(onChange)
