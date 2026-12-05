@@ -3,6 +3,7 @@ import type { Family, IconSize } from './types'
 import { icons as ALL_ICONS, manifest } from './data/manifest'
 import { searchIcons } from './lib/search'
 import { useUrlState } from './lib/useUrlState'
+import { favorites as favoritesStore, useFavorites } from './lib/favorites'
 import { Header } from './components/Header'
 import { Sidebar } from './components/Sidebar'
 import { Toolbar } from './components/Toolbar'
@@ -40,6 +41,7 @@ export default function App() {
   const [url, setUrl] = useUrlState(DEFAULTS)
   const [theme, setTheme] = useState<'light' | 'dark'>(START_THEME)
   const [selected, setSelected] = useState<Set<string>>(() => new Set())
+  const favorites = useFavorites()
   const [sidebarOpen, setSidebarOpen] = useState(START_SIDEBAR_OPEN)
   const searchRef = useRef<HTMLInputElement>(null)
   const anchorRef = useRef<string | null>(null)
@@ -197,10 +199,12 @@ export default function App() {
             <IconGrid
               icons={results}
               selected={selected}
+              favorites={favorites}
               preferDark={preferDark}
               sizePref={sizePref}
               onToggle={toggle}
               onOpen={open}
+              onToggleFavorite={favoritesStore.toggle}
               // Grouping headings only make sense while more than one category is in view.
               groupByCategory={groupByCategory && !deferredQuery && category === 'all'}
             />

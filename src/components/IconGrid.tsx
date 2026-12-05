@@ -4,10 +4,12 @@ import { IconCard } from './IconCard'
 interface Props {
   icons: IconRecord[]
   selected: Set<string>
+  favorites: ReadonlySet<string>
   preferDark: boolean
   sizePref: IconSize | 'auto'
   onToggle: (id: string, shiftKey: boolean) => void
   onOpen: (id: string) => void
+  onToggleFavorite: (id: string) => void
   groupByCategory: boolean
 }
 
@@ -48,11 +50,17 @@ export function IconGrid({ icons, groupByCategory, ...rest }: Props) {
   )
 }
 
-function Grid({ icons, selected, ...rest }: Omit<Props, 'groupByCategory'>) {
+function Grid({ icons, selected, favorites, ...rest }: Omit<Props, 'groupByCategory'>) {
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2">
       {icons.map((icon) => (
-        <IconCard key={icon.id} icon={icon} selected={selected.has(icon.id)} {...rest} />
+        <IconCard
+          key={icon.id}
+          icon={icon}
+          selected={selected.has(icon.id)}
+          favorite={favorites.has(icon.id)}
+          {...rest}
+        />
       ))}
     </div>
   )
