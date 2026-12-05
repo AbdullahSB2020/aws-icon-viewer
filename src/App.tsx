@@ -47,7 +47,8 @@ export default function App() {
   const searchRef = useRef<HTMLInputElement>(null)
   const anchorRef = useRef<string | null>(null)
 
-  const family = url.family as SidebarView
+  // The URL keeps its `family` key, but the value can also be 'all' or 'favorites'.
+  const view = url.family as SidebarView
   const category = url.cat
   const sizePref = (url.size === 'auto' ? 'auto' : Number(url.size)) as IconSize | 'auto'
   const preferDark = url.dark === '1'
@@ -63,24 +64,23 @@ export default function App() {
     localStorage.setItem(SIDEBAR_KEY, sidebarOpen ? '1' : '0')
   }, [sidebarOpen])
 
-  // Known Icons only: ids from another AWS icon release stay saved but never show.
+  // Known Icons only: ids from another AWS icon release stay stored but never show.
   // Already in "All icons" order, so the Favorites view groups exactly like it.
   const favoriteIcons = useMemo(() => ALL_ICONS.filter((i) => favorites.has(i.id)), [favorites])
-  // Only the Favorites view depends on them, so toggling one elsewhere doesn't
+  // Null outside the Favorites view, so toggling a Favorite elsewhere doesn't
   // rebuild the search haystack.
-  const favoritesPool = family === 'favorites' ? favoriteIcons : null
+  const favoritesPool = view === 'favorites' ? favoriteIcons : null
 
   // Narrow first, so the search haystack only rebuilds when the bucket changes.
-  const pool = useMemo(
-    () =>
-      (favoritesPool ?? ALL_ICONS).filter(
-        (i) =>
-          (family === 'all' || family === 'favorites' || i.family === family) &&
-          (category === 'all' || i.categoryId === category) &&
-          (!darkOnly || i.variants.includes('dark')),
-      ),
-    [favoritesPool, family, category, darkOnly],
-  )
+  const pool = useMemo(() => {
+    const inView =
+      favoritesPool ?? (view === 'all' ? ALL_ICONS : ALL_ICONS.filter((i) => i.family === view))
+    return inView.filter(
+      (i) =>
+        (category === 'all' || i.categoryId === category) &&
+        (!darkOnly || i.variants.includes('dark')),
+    )
+  }, [favoritesPool, view, category, darkOnly])
   const haystack = useMemo(() => pool.map((i) => i.terms), [pool])
 
   const deferredQuery = useDeferredValue(url.q)
@@ -120,6 +120,13 @@ export default function App() {
   }, [])
 
   const open = useCallback((id: string) => setUrl({ icon: id }), [setUrl])
+  // A new history entry per view change, so Back returns to the previous view.
+  // Re-choosing the current view only clears the search, in place.
+  const selectView = useCallback(
+    (next: SidebarView, cat: string) =>
+      setUrl({ family: next, cat, q: '' }, { push: next !== view || cat !== category }),
+    [setUrl, view, category],
+  )
   const closeDetail = useCallback(() => setUrl({ icon: '' }), [setUrl])
 
   const openIcon = useMemo(
@@ -175,12 +182,11 @@ export default function App() {
           }`}
         >
           <Sidebar
-            family={family}
+            view={view}
             category={category}
             total={manifest.counts.total}
             favoriteCount={favoriteIcons.length}
-            // A new history entry per view, so Back returns to the previous one.
-            onSelect={(f, c) => setUrl({ family: f, cat: c, q: '' }, { push: true })}
+            onSelect={selectView}
           />
         </div>
 
@@ -191,7 +197,7 @@ export default function App() {
               preferDark={preferDark}
               darkOnly={darkOnly}
               groupByCategory={groupByCategory}
-              sizeDisabled={family === 'resource' || family === 'group'}
+              sizeDisabled={view === 'resource' || view === 'group'}
               onChange={(p) =>
                 setUrl({
                   ...(p.sizePref !== undefined && { size: String(p.sizePref) }),
@@ -216,10 +222,8 @@ export default function App() {
               onOpen={open}
               onToggleFavorite={favoritesStore.toggle}
               empty={
-                family === 'favorites' && !favoriteIcons.length ? (
-                  <FavoritesEmpty
-                    onShowAll={() => setUrl({ family: 'all', cat: 'all', q: '' }, { push: true })}
-                  />
+                favoritesPool?.length === 0 ? (
+                  <FavoritesEmpty onShowAll={() => selectView('all', 'all')} />
                 ) : undefined
               }
               // Grouping headings only make sense while more than one category is in view.

@@ -10,28 +10,28 @@ const FAMILY_ICON: Record<Family, typeof Package> = {
 }
 
 interface Props {
-  family: SidebarView
+  view: SidebarView
   category: string
   total: number
   favoriteCount: number
-  onSelect: (family: SidebarView, category: string) => void
+  onSelect: (view: SidebarView, category: string) => void
 }
 
-export function Sidebar({ family, category, total, favoriteCount, onSelect }: Props) {
+export function Sidebar({ view, category, total, favoriteCount, onSelect }: Props) {
   return (
     <nav className="flex w-60 shrink-0 flex-col gap-5 overflow-y-auto border-r border-zinc-200 p-3 text-sm dark:border-zinc-800">
       <div className="space-y-0.5">
         <Row
           label="All icons"
           count={total}
-          active={family === 'all'}
+          active={view === 'all'}
           onClick={() => onSelect('all', 'all')}
           bold
         />
         <Row
           label="Favorites"
           count={favoriteCount}
-          active={family === 'favorites'}
+          active={view === 'favorites'}
           onClick={() => onSelect('favorites', 'all')}
           icon={<Star className="size-3.5 shrink-0" />}
           bold
@@ -40,7 +40,7 @@ export function Sidebar({ family, category, total, favoriteCount, onSelect }: Pr
 
       {families.map((f) => {
         const Icon = FAMILY_ICON[f.id]
-        const familyActive = family === f.id
+        const familyActive = view === f.id
         // The category and group families have a single bucket — no sub-list.
         const hasSubcategories = f.categories.length > 1
         return (
@@ -92,6 +92,7 @@ function Row({
     <button
       type="button"
       onClick={onClick}
+      aria-current={active ? 'true' : undefined}
       className={`flex w-full items-center gap-2 rounded-md px-2 py-1 text-left transition
         ${indent ? 'pl-4 text-[13px]' : ''}
         ${bold ? 'font-medium' : ''}

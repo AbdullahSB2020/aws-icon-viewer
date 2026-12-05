@@ -11,14 +11,15 @@ function read(): UrlState {
  * ~30 lines instead of react-router for a single-page tool.
  */
 export function useUrlState(defaults: UrlState) {
-  const [state, setState] = useState<UrlState>(() => ({ ...defaults, ...read() }))
+  const fromUrl = (): UrlState => ({ ...defaults, ...read() })
+  const [state, setState] = useState<UrlState>(fromUrl)
   // The latest state, so `patch` can write history outside a state updater:
   // React may run updaters twice (StrictMode), which pushed every entry twice.
   const latest = useRef(state)
 
   useEffect(() => {
     const onPop = () => {
-      latest.current = { ...defaults, ...read() }
+      latest.current = fromUrl()
       setState(latest.current)
     }
     window.addEventListener('popstate', onPop)

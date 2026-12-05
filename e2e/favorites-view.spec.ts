@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { add, remove, storedFavorites, withFavorites } from './helpers'
 
 const LAMBDA = 'service:Arch_Compute:AWS-Lambda'
 const S3 = 'service:Arch_Storage:Amazon-Simple-Storage-Service'
@@ -10,20 +11,6 @@ const sidebar = (page: Page) => page.getByRole('navigation')
 const favoritesRow = (page: Page) => sidebar(page).getByRole('button', { name: /^Favorites \d+$/ })
 const cardNames = (page: Page) => page.getByRole('main').locator('p[title]')
 const headings = (page: Page) => page.getByRole('main').getByRole('heading', { level: 2 })
-const add = (page: Page, name: string) =>
-  page.getByRole('button', { name: `Add ${name} to favorites`, exact: true })
-const remove = (page: Page, name: string) =>
-  page.getByRole('button', { name: `Remove ${name} from favorites`, exact: true })
-
-/** Save Favorites the way the app does, then open `path`. */
-async function withFavorites(page: Page, ids: string[], path = '/?family=favorites') {
-  await page.goto('/')
-  await page.evaluate((v) => localStorage.setItem('aws-icons:favorites', v), JSON.stringify(ids))
-  await page.goto(path)
-}
-
-const savedFavorites = (page: Page) =>
-  page.evaluate(() => JSON.parse(localStorage.getItem('aws-icons:favorites') ?? 'null'))
 
 test('the Favorites row sits under "All icons" and counts live, from 0', async ({ page }) => {
   await page.goto('/?q=lambda')
@@ -46,6 +33,8 @@ test('the row opens the view in the URL, Back returns, and the URL opens it dire
   await favoritesRow(page).click()
   await expect(page).toHaveURL(/[?&]family=favorites\b/)
   await expect(cardNames(page)).toHaveText(['AWS Lambda'])
+  await expect(favoritesRow(page)).toHaveAttribute('aria-current', 'true')
+  await expect(sidebar(page).getByRole('button', { name: 'All icons 809' })).not.toHaveAttribute('aria-current')
 
   await page.goBack()
   await expect(page).not.toHaveURL(/family=favorites/)
@@ -53,6 +42,18 @@ test('the row opens the view in the URL, Back returns, and the URL opens it dire
 
   await page.goto('/?family=favorites')
   await expect(cardNames(page)).toHaveText(['AWS Lambda'])
+})
+
+test('clicking the row of the current view adds no extra Back step', async ({ page }) => {
+  await withFavorites(page, [LAMBDA], '/')
+
+  await favoritesRow(page).click()
+  await favoritesRow(page).click()
+  await expect(page).toHaveURL(/family=favorites/)
+
+  await page.goBack()
+  await expect(page).not.toHaveURL(/family=favorites/)
+  await expect(page.getByText('809 icons')).toBeVisible()
 })
 
 test('choosing another sidebar row leaves the view', async ({ page }) => {
@@ -75,7 +76,7 @@ test('a deep link opens an Icon inside the view', async ({ page }) => {
 })
 
 test('the view lists only Favorites, from every Family, grouped like "All icons"', async ({ page }) => {
-  // Saved in the opposite order to "All icons", to prove the view re-sorts.
+  // Stored in the opposite order to "All icons", to prove the view re-sorts.
   await withFavorites(page, [CLOUD, AMI, S3, LAMBDA])
 
   await expect(cardNames(page)).toHaveText([
@@ -143,7 +144,7 @@ test('a search that matches no Favorite shows the usual no-match message', async
   await expect(page.getByText(/No favorites yet/)).toHaveCount(0)
 })
 
-test('an id the AWS icon release lacks is hidden and not counted, but stays saved', async ({ page }) => {
+test('an id the AWS icon release lacks is hidden and not counted, but stays stored', async ({ page }) => {
   const RETIRED = 'service:Arch_Gone:Retired-Service'
   await withFavorites(page, [RETIRED, LAMBDA])
 
@@ -154,7 +155,7 @@ test('an id the AWS icon release lacks is hidden and not counted, but stays save
   await add(page, 'Amazon Simple Storage Service').click()
   await expect(favoritesRow(page)).toHaveAccessibleName('Favorites 2')
 
-  expect(await savedFavorites(page)).toEqual([RETIRED, LAMBDA, S3])
+  expect(await storedFavorites(page)).toEqual([RETIRED, LAMBDA, S3])
 })
 
 test('favoriting one copy of a dual-category service shows only that copy', async ({ page }) => {
@@ -165,5 +166,5 @@ test('favoriting one copy of a dual-category service shows only that copy', asyn
 
   await expect(cardNames(page)).toHaveText(['Amazon Kinesis Video Streams'])
   await expect(headings(page)).toHaveText(['Analytics1'])
-  expect(await savedFavorites(page)).toEqual([KVS_ANALYTICS])
+  expect(await storedFavorites(page)).toEqual([KVS_ANALYTICS])
 })
