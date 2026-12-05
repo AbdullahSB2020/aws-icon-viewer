@@ -160,3 +160,97 @@ describe('subscribe', () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 })
+
+describe('changes from another tab', () => {
+  // What the browser does when another tab saves: the value is already in
+  // storage, then this tab gets a `storage` event (the writing tab gets none).
+  function otherTabSaves(ids: string[], events: EventTarget = window, key = FAVORITES_KEY) {
+    localStorage.setItem(key, JSON.stringify(ids))
+    events.dispatchEvent(new StorageEvent('storage', { key, storageArea: localStorage }))
+  }
+
+  it('notifies subscribers with the other tab\'s Favorites', () => {
+    const store = loadStore() // listens on the real window
+    const onChange = vi.fn()
+    store.subscribe(onChange)
+
+    otherTabSaves([LAMBDA, EC2])
+
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect([...store.getSnapshot()]).toEqual([LAMBDA, EC2])
+  })
+
+  it('ignores events for other keys', () => {
+    const events = new EventTarget()
+    const store = createFavoritesStore(localStorage, events)
+    const onChange = vi.fn()
+    store.subscribe(onChange)
+
+    otherTabSaves([LAMBDA], events, 'aws-icons:sidebar')
+
+    expect(onChange).not.toHaveBeenCalled()
+    expect(store.has(LAMBDA)).toBe(false)
+  })
+
+  it('ignores the same key in another storage area', () => {
+    const events = new EventTarget()
+    const store = createFavoritesStore(localStorage, events)
+    const onChange = vi.fn()
+    store.subscribe(onChange)
+
+    sessionStorage.setItem(FAVORITES_KEY, JSON.stringify([LAMBDA]))
+    events.dispatchEvent(
+      new StorageEvent('storage', { key: FAVORITES_KEY, storageArea: sessionStorage }),
+    )
+
+    expect(onChange).not.toHaveBeenCalled()
+    sessionStorage.clear()
+  })
+
+  it('does not save the other tab\'s Favorites again', () => {
+    const events = new EventTarget()
+    createFavoritesStore(localStorage, events)
+    const setItem = vi.spyOn(Storage.prototype, 'setItem')
+
+    events.dispatchEvent(new StorageEvent('storage', { key: FAVORITES_KEY, storageArea: localStorage }))
+
+    expect(setItem).not.toHaveBeenCalled()
+    setItem.mockRestore()
+  })
+
+  it('builds the next change here on the other tab\'s list instead of overwriting it', () => {
+    const events = new EventTarget()
+    const store = createFavoritesStore(localStorage, events)
+    store.toggle(LAMBDA)
+
+    otherTabSaves([LAMBDA, EC2], events)
+    store.toggle(LAMBDA)
+
+    expect(saved()).toEqual([EC2])
+  })
+
+  it('empties when the other tab clears storage', () => {
+    seed(JSON.stringify([LAMBDA]))
+    const events = new EventTarget()
+    const store = createFavoritesStore(localStorage, events)
+
+    localStorage.clear()
+    events.dispatchEvent(new StorageEvent('storage', { key: null, storageArea: localStorage }))
+
+    expect([...store.getSnapshot()]).toEqual([])
+  })
+
+  it('neither notifies nor changes the snapshot when the saved list is the same', () => {
+    seed(JSON.stringify([LAMBDA]))
+    const events = new EventTarget()
+    const store = createFavoritesStore(localStorage, events)
+    const before = store.getSnapshot()
+    const onChange = vi.fn()
+    store.subscribe(onChange)
+
+    otherTabSaves([LAMBDA], events)
+
+    expect(onChange).not.toHaveBeenCalled()
+    expect(store.getSnapshot()).toBe(before)
+  })
+})

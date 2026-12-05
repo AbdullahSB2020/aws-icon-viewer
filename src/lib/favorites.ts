@@ -16,9 +16,20 @@ export interface FavoritesStore {
   subscribe(onChange: () => void): () => void
 }
 
-export function createFavoritesStore(storage: Storage): FavoritesStore {
+/**
+ * `events` is where the browser announces changes other tabs make to `storage`
+ * (the window, unless a test passes its own).
+ */
+export function createFavoritesStore(
+  storage: Storage,
+  events: EventTarget = window,
+): FavoritesStore {
   let current: ReadonlySet<string> = load(storage)
   const listeners = new Set<() => void>()
+
+  const notify = () => {
+    for (const l of listeners) l()
+  }
 
   function commit(next: ReadonlySet<string>) {
     current = next
@@ -27,8 +38,20 @@ export function createFavoritesStore(storage: Storage): FavoritesStore {
     } catch {
       // Storage full or blocked: keep working for this visit rather than crash.
     }
-    for (const l of listeners) l()
+    notify()
   }
+
+  // Another tab saved its Favorites (the browser never tells the tab that wrote).
+  // Adopt them without saving again, so the next change here builds on that
+  // tab's list instead of overwriting it. A null key means storage was cleared.
+  events.addEventListener('storage', (e) => {
+    const { key, storageArea } = e as StorageEvent
+    if (storageArea !== storage || (key !== FAVORITES_KEY && key !== null)) return
+    const next = load(storage)
+    if (sameIds(next, current)) return
+    current = next
+    notify()
+  })
 
   return {
     getSnapshot: () => current,
@@ -65,6 +88,12 @@ function load(storage: Storage): ReadonlySet<string> {
   } catch {
     return new Set()
   }
+}
+
+function sameIds(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
+  if (a.size !== b.size) return false
+  const bs = [...b]
+  return [...a].every((id, i) => id === bs[i])
 }
 
 export const favoritesStore = createFavoritesStore(window.localStorage)
