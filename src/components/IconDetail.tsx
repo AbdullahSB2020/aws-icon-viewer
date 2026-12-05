@@ -21,15 +21,6 @@ interface Props {
 }
 
 export function IconDetail({ icon, preferDark, favorite, onToggleFavorite, onClose }: Props) {
-  const header = (
-    <DrawerHeader
-      icon={icon}
-      favorite={favorite}
-      onToggleFavorite={() => onToggleFavorite(icon.id)}
-      onClose={onClose}
-    />
-  )
-
   const [copied, setCopied] = useState<string | null>(null)
   // Manual variant override, scoped to one icon + artwork preference. Derived
   // during render rather than synced by an effect, so it can never outlive the
@@ -56,6 +47,16 @@ export function IconDetail({ icon, preferDark, favorite, onToggleFavorite, onClo
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
+
+  // Built once: both the normal panel and the no-artwork fallback show it.
+  const header = (
+    <DrawerHeader
+      icon={icon}
+      favorite={favorite}
+      onToggleFavorite={() => onToggleFavorite(icon.id)}
+      onClose={onClose}
+    />
+  )
 
   const bySize = filesFor(icon, variant)
   const hero = largestFile(icon, variant)
@@ -249,9 +250,7 @@ function DrawerHeader({
           name={icon.name}
           favorite={favorite}
           onClick={onToggleFavorite}
-          className={`rounded-md p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800 ${
-            favorite ? 'text-aws' : 'text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200'
-          }`}
+          className="rounded-md p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800"
         />
         <button
           type="button"

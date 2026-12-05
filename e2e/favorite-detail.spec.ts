@@ -1,15 +1,17 @@
 import { expect, test, type Page } from '@playwright/test'
-import { add, remove } from './helpers'
+import { add, remove, withFavorites } from './helpers'
 
 const LAMBDA = 'service:Arch_Compute:AWS-Lambda'
 
 const panel = (page: Page) => page.getByRole('complementary')
 const grid = (page: Page) => page.getByRole('main')
+const panelHeading = (page: Page, name: string) =>
+  panel(page).getByRole('heading', { name, exact: true })
 
 /** Search "lambda" with AWS Lambda open in the detail panel. */
 async function openLambda(page: Page) {
   await page.goto(`/?q=lambda&icon=${encodeURIComponent(LAMBDA)}`)
-  await expect(panel(page).getByRole('heading', { name: 'AWS Lambda', exact: true })).toBeVisible()
+  await expect(panelHeading(page, 'AWS Lambda')).toBeVisible()
 }
 
 test('the detail panel has a Favorite toggle with the card\'s labels and state', async ({ page }) => {
@@ -50,14 +52,18 @@ test('the panel\'s state survives a reload with the panel open', async ({ page }
 
   await page.reload()
 
-  await expect(panel(page).getByRole('heading', { name: 'AWS Lambda', exact: true })).toBeVisible()
+  await expect(panelHeading(page, 'AWS Lambda')).toBeVisible()
   await expect(remove(panel(page), 'AWS Lambda')).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('the panel\'s toggle works from the keyboard with Enter and Space', async ({ page }) => {
   await openLambda(page)
 
-  await add(panel(page), 'AWS Lambda').focus()
+  // Reachable with the keyboard: one Shift+Tab back from the close button.
+  await page.getByRole('button', { name: 'Close details' }).focus()
+  await page.keyboard.press('Shift+Tab')
+  await expect(add(panel(page), 'AWS Lambda')).toBeFocused()
+
   await page.keyboard.press('Enter')
   await expect(remove(panel(page), 'AWS Lambda')).toHaveAttribute('aria-pressed', 'true')
   await expect(remove(panel(page), 'AWS Lambda')).toBeFocused()
@@ -68,4 +74,15 @@ test('the panel\'s toggle works from the keyboard with Enter and Space', async (
   // The panel stays open and on the same Icon.
   await expect(page).toHaveURL(new RegExp(`icon=${encodeURIComponent(LAMBDA)}`))
   await expect(page.getByRole('button', { name: 'Close details' })).toBeVisible()
+})
+
+test('unfavoriting in the panel inside Favorites removes the card but keeps the panel open', async ({ page }) => {
+  await withFavorites(page, [LAMBDA], `/?family=favorites&icon=${encodeURIComponent(LAMBDA)}`)
+  await expect(remove(grid(page), 'AWS Lambda')).toBeVisible()
+
+  await remove(panel(page), 'AWS Lambda').click()
+
+  await expect(grid(page).getByText('No favorites yet. Star an icon to keep it here.')).toBeVisible()
+  await expect(panelHeading(page, 'AWS Lambda')).toBeVisible()
+  await expect(add(panel(page), 'AWS Lambda')).toHaveAttribute('aria-pressed', 'false')
 })

@@ -100,12 +100,9 @@ function IconCardImpl({
           stop(e)
           onToggleFavorite(icon.id)
         }}
+        // Hidden until hover or focus, like the checkbox, unless it's already a Favorite.
         className={`absolute right-1.5 top-1.5 z-10 grid size-6 place-items-center rounded-md transition
-          ${
-            favorite
-              ? 'text-aws'
-              : 'text-zinc-400 opacity-0 hover:text-zinc-700 group-hover:opacity-100 focus-visible:opacity-100 dark:hover:text-zinc-200'
-          }`}
+          ${favorite ? '' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'}`}
       />
 
       <div className="checker grid size-16 shrink-0 place-items-center rounded-lg dark:bg-zinc-800/40">
