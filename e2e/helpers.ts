@@ -5,6 +5,18 @@ export const FAVORITES_KEY = 'aws-icons:favorites'
 
 /** The Icon id most tests favorite: AWS Lambda, in the Service family. */
 export const LAMBDA = 'service:Arch_Compute:AWS-Lambda'
+/** "AWS Lambda Lambda Function", in the Resource family. */
+export const LAMBDA_FUNCTION = 'resource:Res_Compute:AWS-Lambda_Lambda-Function'
+
+/** What the Favorites view says when there are none. */
+export const NO_FAVORITES = 'No favorites yet. Star an icon to keep it here.'
+
+// The sidebar's Favorites row, named with its count ("Favorites 2").
+export const favoritesRow = (page: Page) =>
+  page.getByRole('navigation').getByRole('button', { name: /^Favorites \d+$/ })
+
+// The names on the grid's cards, in order.
+export const cardNames = (page: Page) => page.getByRole('main').locator('p[title]')
 
 // Where to look: the whole page, or a Locator such as the grid or the detail
 // panel when both show a control with the same label.

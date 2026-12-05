@@ -1,12 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
-import { add, deselect, LAMBDA, remove, select, storedFavorites, withFavorites } from './helpers'
+import { add, cardNames, deselect, LAMBDA, remove, select, storedFavorites, withFavorites } from './helpers'
 
 const S3 = 'service:Arch_Storage:Amazon-Simple-Storage-Service'
 // All three show up when searching "lambda".
 const LAMBDA_ICON_NAMES = ['AWS Lambda', 'AWS Lambda Lambda Function', 'AWS IoT Lambda Function']
 
 const favoriteAction = (page: Page) => page.getByRole('button', { name: /^Favorite(d)?$/ })
-const cardNames = (page: Page) => page.getByRole('main').locator('p[title]')
 
 // Clicks each named card's checkbox; unlike the bar's "Select all", only these.
 async function selectEach(page: Page, names: string[]) {

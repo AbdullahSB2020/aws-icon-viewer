@@ -22,8 +22,8 @@ pnpm dev          # http://localhost:5273
 - **Favorites** — mark an icon as a Favorite with the star on its card or in the
   detail drawer, or every selected icon at once with **Favorite** in the selection bar
   (it only adds, and keeps the selection); Favorites are kept in this browser between
-  visits and listed under **Favorites** in the sidebar (`?family=favorites`), where
-  search and the toolbar filters still apply
+  visits, stay in sync across its open tabs, and are listed under **Favorites** in the
+  sidebar (`?family=favorites`), where search and the toolbar filters still apply
 - **Customize** in the detail drawer — strip the background tile for a transparent
   icon, recolor it with a solid color or a two-stop gradient (presets + angle), then
   download the result as SVG or PNG (256–2048px) or copy the SVG

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { add, LAMBDA, remove, storedFavorites, withFavorites } from './helpers'
+import { add, cardNames, favoritesRow, LAMBDA, NO_FAVORITES, remove, storedFavorites, withFavorites } from './helpers'
 
 const S3 = 'service:Arch_Storage:Amazon-Simple-Storage-Service'
 const AMI = 'resource:Res_Compute:Amazon-EC2_AMI'
@@ -7,8 +7,6 @@ const CLOUD = 'group:AWS-Cloud' // the only one of these with a dark Variant
 const KVS_ANALYTICS = 'service:Arch_Analytics:Amazon-Kinesis-Video-Streams'
 
 const sidebar = (page: Page) => page.getByRole('navigation')
-const favoritesRow = (page: Page) => sidebar(page).getByRole('button', { name: /^Favorites \d+$/ })
-const cardNames = (page: Page) => page.getByRole('main').locator('p[title]')
 const headings = (page: Page) => page.getByRole('main').getByRole('heading', { level: 2 })
 
 test('the Favorites row sits under "All icons" and counts live, from 0', async ({ page }) => {
@@ -128,7 +126,7 @@ test('unfavoriting inside the view removes the card and updates the count', asyn
 test('with no Favorites, the view says so and links to "All icons"', async ({ page }) => {
   await page.goto('/?family=favorites')
 
-  await expect(page.getByText('No favorites yet. Star an icon to keep it here.')).toBeVisible()
+  await expect(page.getByText(NO_FAVORITES)).toBeVisible()
   await expect(page.getByText('No icons match those filters.')).toHaveCount(0)
 
   await page.getByRole('link', { name: 'Browse All icons' }).click()
