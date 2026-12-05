@@ -1,15 +1,21 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 /** Mirrors the app's storage key; the app module can't be imported here (it reads window.localStorage on load). */
 export const FAVORITES_KEY = 'aws-icons:favorites'
 
-// A card's Favorite toggle, found by the label it has in each state.
-export const add = (page: Page, name: string) =>
-  page.getByRole('button', { name: `Add ${name} to favorites`, exact: true })
-export const remove = (page: Page, name: string) =>
-  page.getByRole('button', { name: `Remove ${name} from favorites`, exact: true })
-export const select = (page: Page, name: string) =>
-  page.getByRole('button', { name: `Select ${name}`, exact: true })
+// Where to look: the whole page, or a Locator such as the grid or the detail
+// panel when both show a control with the same label.
+type Within = Page | Locator
+
+// A Favorite toggle, found by the label it has in each state.
+export const add = (within: Within, name: string) =>
+  within.getByRole('button', { name: `Add ${name} to favorites`, exact: true })
+export const remove = (within: Within, name: string) =>
+  within.getByRole('button', { name: `Remove ${name} from favorites`, exact: true })
+
+// A card's Selection checkbox, while unchecked.
+export const select = (within: Within, name: string) =>
+  within.getByRole('button', { name: `Select ${name}`, exact: true })
 
 /** Store Favorites in the browser the way the app does, then open `path`. */
 export async function withFavorites(page: Page, ids: string[], path = '/?family=favorites') {

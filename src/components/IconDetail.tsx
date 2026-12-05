@@ -4,6 +4,7 @@ import type { FileKind, IconFile, IconRecord, IconSize, VariantKey } from '../ty
 import { filesFor, iconUrl, largestFile, pickVariant, rawName, rawPath } from '../lib/urls'
 import { copyDataUri, copyReactComponent, copySvgSource, copyText, downloadFile } from '../lib/download'
 import { IconCustomizer } from './IconCustomizer'
+import { FavoriteToggle } from './FavoriteToggle'
 
 const VARIANT_LABEL: Record<VariantKey, string> = {
   default: 'Default',
@@ -14,10 +15,12 @@ const VARIANT_LABEL: Record<VariantKey, string> = {
 interface Props {
   icon: IconRecord
   preferDark: boolean
+  favorite: boolean
+  onToggleFavorite: (id: string) => void
   onClose: () => void
 }
 
-export function IconDetail({ icon, preferDark, onClose }: Props) {
+export function IconDetail({ icon, preferDark, favorite, onToggleFavorite, onClose }: Props) {
   const [copied, setCopied] = useState<string | null>(null)
   // Manual variant override, scoped to one icon + artwork preference. Derived
   // during render rather than synced by an effect, so it can never outlive the
@@ -45,6 +48,16 @@ export function IconDetail({ icon, preferDark, onClose }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
+  // Built once: both the normal panel and the no-artwork fallback show it.
+  const header = (
+    <DrawerHeader
+      icon={icon}
+      favorite={favorite}
+      onToggleFavorite={() => onToggleFavorite(icon.id)}
+      onClose={onClose}
+    />
+  )
+
   const bySize = filesFor(icon, variant)
   const hero = largestFile(icon, variant)
 
@@ -65,7 +78,7 @@ export function IconDetail({ icon, preferDark, onClose }: Props) {
   if (!hero) {
     return (
       <aside className="flex w-[340px] shrink-0 flex-col border-l border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-        <DrawerHeader icon={icon} onClose={onClose} />
+        {header}
         <p className="p-4 text-xs text-zinc-500">No artwork available for this icon.</p>
       </aside>
     )
@@ -90,7 +103,7 @@ export function IconDetail({ icon, preferDark, onClose }: Props) {
 
   return (
     <aside className="flex w-[340px] shrink-0 flex-col overflow-y-auto border-l border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-      <DrawerHeader icon={icon} onClose={onClose} />
+      {header}
 
       <div className="checker m-4 grid h-40 place-items-center rounded-xl dark:bg-zinc-800/40">
         <img src={iconUrl(hero, 'svg')} alt={icon.name} className="size-24 object-contain" />
@@ -213,7 +226,17 @@ export function IconDetail({ icon, preferDark, onClose }: Props) {
   )
 }
 
-function DrawerHeader({ icon, onClose }: { icon: IconRecord; onClose: () => void }) {
+function DrawerHeader({
+  icon,
+  favorite,
+  onToggleFavorite,
+  onClose,
+}: {
+  icon: IconRecord
+  favorite: boolean
+  onToggleFavorite: () => void
+  onClose: () => void
+}) {
   return (
     <div className="flex items-start justify-between gap-2 border-b border-zinc-200 p-4 dark:border-zinc-800">
       <div className="min-w-0">
@@ -222,14 +245,22 @@ function DrawerHeader({ icon, onClose }: { icon: IconRecord; onClose: () => void
         </h2>
         <p className="mt-0.5 truncate text-xs text-zinc-500">{icon.category}</p>
       </div>
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Close details"
-        className="rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800"
-      >
-        <X className="size-4" />
-      </button>
+      <div className="flex shrink-0 items-center gap-0.5">
+        <FavoriteToggle
+          name={icon.name}
+          favorite={favorite}
+          onClick={onToggleFavorite}
+          className="rounded-md p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+        />
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close details"
+          className="rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800"
+        >
+          <X className="size-4" />
+        </button>
+      </div>
     </div>
   )
 }
