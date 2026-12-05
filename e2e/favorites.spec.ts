@@ -1,12 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-
-// The Favorite toggle on a card, found by the label it has in each state.
-const add = (page: Page, name: string) =>
-  page.getByRole('button', { name: `Add ${name} to favorites`, exact: true })
-const remove = (page: Page, name: string) =>
-  page.getByRole('button', { name: `Remove ${name} from favorites`, exact: true })
-const select = (page: Page, name: string) =>
-  page.getByRole('button', { name: `Select ${name}`, exact: true })
+import { add, remove, select, storeRaw } from './helpers'
 
 // Search first: it narrows the grid and stays in the URL across reloads.
 async function openSearch(page: Page, q: string) {
@@ -114,9 +107,9 @@ test('keys on a control inside a card act on that control, not the card', async 
   await expect(page).not.toHaveURL(/[?&]icon=/)
 })
 
-test('a corrupted saved value loads as no Favorites', async ({ page }) => {
+test('a corrupted stored value loads as no Favorites', async ({ page }) => {
   await openSearch(page, 'lambda')
-  await page.evaluate(() => localStorage.setItem('aws-icons:favorites', '{not json'))
+  await storeRaw(page, '{not json')
 
   await page.reload()
 

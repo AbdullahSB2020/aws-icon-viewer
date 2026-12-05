@@ -11,10 +11,13 @@ interface Props {
   onOpen: (id: string) => void
   onToggleFavorite: (id: string) => void
   groupByCategory: boolean
+  /** Shown instead of the usual no-match message when there are no icons. */
+  empty?: React.ReactNode
 }
 
-export function IconGrid({ icons, groupByCategory, ...rest }: Props) {
+export function IconGrid({ icons, groupByCategory, empty, ...rest }: Props) {
   if (!icons.length) {
+    if (empty) return empty
     return (
       <div className="py-24 text-center text-sm text-zinc-500">
         No icons match those filters.
@@ -50,7 +53,7 @@ export function IconGrid({ icons, groupByCategory, ...rest }: Props) {
   )
 }
 
-function Grid({ icons, selected, favorites, ...rest }: Omit<Props, 'groupByCategory'>) {
+function Grid({ icons, selected, favorites, ...rest }: Omit<Props, 'groupByCategory' | 'empty'>) {
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2">
       {icons.map((icon) => (
