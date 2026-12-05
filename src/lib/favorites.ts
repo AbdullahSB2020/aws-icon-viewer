@@ -14,14 +14,14 @@ export interface FavoritesStore {
   subscribe(onChange: () => void): () => void
 }
 
-export function createFavoritesStore(storage: Storage, key = FAVORITES_KEY): FavoritesStore {
-  let current: ReadonlySet<string> = load(storage, key)
+export function createFavoritesStore(storage: Storage): FavoritesStore {
+  let current: ReadonlySet<string> = load(storage)
   const listeners = new Set<() => void>()
 
   function commit(next: ReadonlySet<string>) {
     current = next
     try {
-      storage.setItem(key, JSON.stringify([...next]))
+      storage.setItem(FAVORITES_KEY, JSON.stringify([...next]))
     } catch {
       // Storage full or blocked: keep working for this visit rather than crash.
     }
@@ -38,19 +38,21 @@ export function createFavoritesStore(storage: Storage, key = FAVORITES_KEY): Fav
     },
     subscribe(onChange) {
       listeners.add(onChange)
-      return () => listeners.delete(onChange)
+      return () => {
+        listeners.delete(onChange)
+      }
     },
   }
 }
 
 /**
  * Anything unreadable means "no Favorites" instead of an error. Ids the current
- * icon pack doesn't know are kept: a later pack may bring them back, so hiding
- * them is the view's job, not the store's.
+ * AWS icon release doesn't know are kept: a later release may bring them back,
+ * so hiding them is the view's job, not the store's.
  */
-function load(storage: Storage, key: string): ReadonlySet<string> {
+function load(storage: Storage): ReadonlySet<string> {
   try {
-    const parsed: unknown = JSON.parse(storage.getItem(key) ?? '[]')
+    const parsed: unknown = JSON.parse(storage.getItem(FAVORITES_KEY) ?? '[]')
     if (!Array.isArray(parsed)) return new Set()
     return new Set(parsed.filter((id): id is string => typeof id === 'string'))
   } catch {
@@ -58,8 +60,8 @@ function load(storage: Storage, key: string): ReadonlySet<string> {
   }
 }
 
-export const favorites = createFavoritesStore(window.localStorage)
+export const favoritesStore = createFavoritesStore(window.localStorage)
 
 export function useFavorites(): ReadonlySet<string> {
-  return useSyncExternalStore(favorites.subscribe, favorites.getSnapshot)
+  return useSyncExternalStore(favoritesStore.subscribe, favoritesStore.getSnapshot)
 }

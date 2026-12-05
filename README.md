@@ -19,6 +19,8 @@ pnpm dev          # http://localhost:5273
 - **Download** SVG / PNG / PNG @5x per icon, or **multi-select → ZIP**
   (shift-click for ranges, "Select all N" for the whole result set)
 - **Copy** SVG source, data URI, or a ready-to-paste React component
+- **Favorites** — mark an icon as a Favorite with the star on its card; Favorites
+  are kept in this browser between visits
 - **Customize** in the detail drawer — strip the background tile for a transparent
   icon, recolor it with a solid color or a two-stop gradient (presets + angle), then
   download the result as SVG or PNG (256–2048px) or copy the SVG
