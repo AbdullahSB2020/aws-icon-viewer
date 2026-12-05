@@ -233,7 +233,13 @@ export default function App() {
         </main>
 
         {openIcon && (
-          <IconDetail icon={openIcon} preferDark={preferDark} onClose={closeDetail} />
+          <IconDetail
+            icon={openIcon}
+            preferDark={preferDark}
+            favorite={favorites.has(openIcon.id)}
+            onToggleFavorite={favoritesStore.toggle}
+            onClose={closeDetail}
+          />
         )}
       </div>
 

@@ -1,8 +1,9 @@
 import { memo, useMemo, useState } from 'react'
-import { Check, Copy, Download, Star } from 'lucide-react'
+import { Check, Copy, Download } from 'lucide-react'
 import type { FileKind, IconRecord, IconSize } from '../types'
 import { iconUrl, rawName, resolveFile } from '../lib/urls'
 import { copySvgSource, downloadFile } from '../lib/download'
+import { FavoriteToggle } from './FavoriteToggle'
 
 interface Props {
   icon: IconRecord
@@ -92,10 +93,9 @@ function IconCardImpl({
         {selected && <Check className="size-3" strokeWidth={3} />}
       </button>
 
-      <button
-        type="button"
-        aria-label={favorite ? `Remove ${icon.name} from favorites` : `Add ${icon.name} to favorites`}
-        aria-pressed={favorite}
+      <FavoriteToggle
+        name={icon.name}
+        favorite={favorite}
         onClick={(e) => {
           stop(e)
           onToggleFavorite(icon.id)
@@ -106,9 +106,7 @@ function IconCardImpl({
               ? 'text-aws'
               : 'text-zinc-400 opacity-0 hover:text-zinc-700 group-hover:opacity-100 focus-visible:opacity-100 dark:hover:text-zinc-200'
           }`}
-      >
-        <Star className="size-4" fill={favorite ? 'currentColor' : 'none'} />
-      </button>
+      />
 
       <div className="checker grid size-16 shrink-0 place-items-center rounded-lg dark:bg-zinc-800/40">
         <img
