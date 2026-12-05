@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FileArchive, Loader2, X } from 'lucide-react'
+import { FileArchive, Loader2, Star, X } from 'lucide-react'
 import type { FileKind, IconRecord, IconSize } from '../types'
 import { rawName, resolveFile } from '../lib/urls'
 import { copyText, downloadZipOf, type ZipEntry } from '../lib/download'
@@ -9,6 +9,9 @@ interface Props {
   resultCount: number
   preferDark: boolean
   sizePref: IconSize | 'auto'
+  /** Every selected Icon is already a Favorite, so the action has nothing left to add. */
+  allFavorite: boolean
+  onFavorite: () => void
   onSelectAll: () => void
   onClear: () => void
 }
@@ -18,6 +21,8 @@ export function SelectionBar({
   resultCount,
   preferDark,
   sizePref,
+  allFavorite,
+  onFavorite,
   onSelectAll,
   onClear,
 }: Props) {
@@ -81,6 +86,21 @@ export function SelectionBar({
         </span>
 
         <span className="mx-1 h-5 w-px bg-zinc-200 dark:bg-zinc-700" />
+
+        <button
+          type="button"
+          onClick={onFavorite}
+          disabled={allFavorite}
+          title={
+            allFavorite
+              ? 'Every selected icon is already a Favorite'
+              : 'Make every selected icon a Favorite (none are removed)'
+          }
+          className="flex items-center gap-1.5 rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-100 disabled:cursor-default disabled:text-aws disabled:hover:bg-transparent dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
+        >
+          <Star className="size-3.5" fill={allFavorite ? 'currentColor' : 'none'} />
+          {allFavorite ? 'Favorited' : 'Favorite'}
+        </button>
 
         <ZipButton onClick={() => zip('svg')} disabled={!!busy}>
           <FileArchive className="size-3.5" /> SVGs

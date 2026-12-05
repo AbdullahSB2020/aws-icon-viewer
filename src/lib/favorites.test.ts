@@ -78,6 +78,59 @@ describe('toggle', () => {
   })
 })
 
+describe('addMany', () => {
+  const S3 = 'service:Arch_Storage:Amazon-Simple-Storage-Service'
+
+  it('adds only the ids that are not Favorites yet, after the existing ones, and saves them', () => {
+    seed(JSON.stringify([LAMBDA]))
+    const store = loadStore()
+
+    store.addMany([EC2, LAMBDA, S3])
+
+    expect([...store.getSnapshot()]).toEqual([LAMBDA, EC2, S3])
+    expect(saved()).toEqual([LAMBDA, EC2, S3])
+  })
+
+  it('ignores ids repeated within the call', () => {
+    const store = loadStore()
+    store.addMany([EC2, EC2, LAMBDA, EC2])
+    expect([...store.getSnapshot()]).toEqual([EC2, LAMBDA])
+  })
+
+  it('never removes a Favorite', () => {
+    seed(JSON.stringify([LAMBDA, EC2]))
+    const store = loadStore()
+
+    store.addMany([LAMBDA])
+    store.addMany([])
+
+    expect([...store.getSnapshot()]).toEqual([LAMBDA, EC2])
+  })
+
+  it('notifies subscribers once per call, however many ids it adds', () => {
+    const store = loadStore()
+    const onChange = vi.fn()
+    store.subscribe(onChange)
+
+    store.addMany([LAMBDA, EC2, S3])
+
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('neither notifies nor changes the snapshot when nothing is new', () => {
+    seed(JSON.stringify([LAMBDA, EC2]))
+    const store = loadStore()
+    const before = store.getSnapshot()
+    const onChange = vi.fn()
+    store.subscribe(onChange)
+
+    store.addMany([EC2, LAMBDA])
+
+    expect(onChange).not.toHaveBeenCalled()
+    expect(store.getSnapshot()).toBe(before)
+  })
+})
+
 describe('subscribe', () => {
   it('notifies subscribers on every change, with a new snapshot', () => {
     const store = loadStore()
