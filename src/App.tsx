@@ -1,5 +1,5 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
-import type { Family, IconSize } from './types'
+import type { IconSize, SidebarView } from './types'
 import { icons as ALL_ICONS, manifest } from './data/manifest'
 import { searchIcons } from './lib/search'
 import { useUrlState } from './lib/useUrlState'
@@ -8,6 +8,7 @@ import { Header } from './components/Header'
 import { Sidebar } from './components/Sidebar'
 import { Toolbar } from './components/Toolbar'
 import { IconGrid } from './components/IconGrid'
+import { FavoritesEmpty } from './components/FavoritesEmpty'
 import { IconDetail } from './components/IconDetail'
 import { SelectionBar } from './components/SelectionBar'
 
@@ -46,7 +47,7 @@ export default function App() {
   const searchRef = useRef<HTMLInputElement>(null)
   const anchorRef = useRef<string | null>(null)
 
-  const family = url.family as Family | 'all'
+  const family = url.family as SidebarView
   const category = url.cat
   const sizePref = (url.size === 'auto' ? 'auto' : Number(url.size)) as IconSize | 'auto'
   const preferDark = url.dark === '1'
@@ -62,16 +63,23 @@ export default function App() {
     localStorage.setItem(SIDEBAR_KEY, sidebarOpen ? '1' : '0')
   }, [sidebarOpen])
 
+  // Known Icons only: ids from another AWS icon release stay saved but never show.
+  // Already in "All icons" order, so the Favorites view groups exactly like it.
+  const favoriteIcons = useMemo(() => ALL_ICONS.filter((i) => favorites.has(i.id)), [favorites])
+  // Only the Favorites view depends on them, so toggling one elsewhere doesn't
+  // rebuild the search haystack.
+  const favoritesPool = family === 'favorites' ? favoriteIcons : null
+
   // Narrow first, so the search haystack only rebuilds when the bucket changes.
   const pool = useMemo(
     () =>
-      ALL_ICONS.filter(
+      (favoritesPool ?? ALL_ICONS).filter(
         (i) =>
-          (family === 'all' || i.family === family) &&
+          (family === 'all' || family === 'favorites' || i.family === family) &&
           (category === 'all' || i.categoryId === category) &&
           (!darkOnly || i.variants.includes('dark')),
       ),
-    [family, category, darkOnly],
+    [favoritesPool, family, category, darkOnly],
   )
   const haystack = useMemo(() => pool.map((i) => i.terms), [pool])
 
@@ -170,7 +178,9 @@ export default function App() {
             family={family}
             category={category}
             total={manifest.counts.total}
-            onSelect={(f, c) => setUrl({ family: f, cat: c, q: '' })}
+            favoriteCount={favoriteIcons.length}
+            // A new history entry per view, so Back returns to the previous one.
+            onSelect={(f, c) => setUrl({ family: f, cat: c, q: '' }, { push: true })}
           />
         </div>
 
@@ -205,6 +215,13 @@ export default function App() {
               onToggle={toggle}
               onOpen={open}
               onToggleFavorite={favoritesStore.toggle}
+              empty={
+                family === 'favorites' && !favoriteIcons.length ? (
+                  <FavoritesEmpty
+                    onShowAll={() => setUrl({ family: 'all', cat: 'all', q: '' }, { push: true })}
+                  />
+                ) : undefined
+              }
               // Grouping headings only make sense while more than one category is in view.
               groupByCategory={groupByCategory && !deferredQuery && category === 'all'}
             />

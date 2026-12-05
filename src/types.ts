@@ -1,4 +1,6 @@
 export type Family = 'service' | 'category' | 'resource' | 'group'
+/** What the sidebar can show: one Family, every Icon, or the user's Favorites. */
+export type SidebarView = Family | 'all' | 'favorites'
 export type IconSize = 16 | 32 | 48 | 64
 export type VariantKey = 'default' | 'light' | 'dark'
 export type FileKind = 'svg' | 'png' | 'png5x'

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 export type UrlState = Record<string, string>
 
@@ -12,9 +12,15 @@ function read(): UrlState {
  */
 export function useUrlState(defaults: UrlState) {
   const [state, setState] = useState<UrlState>(() => ({ ...defaults, ...read() }))
+  // The latest state, so `patch` can write history outside a state updater:
+  // React may run updaters twice (StrictMode), which pushed every entry twice.
+  const latest = useRef(state)
 
   useEffect(() => {
-    const onPop = () => setState({ ...defaults, ...read() })
+    const onPop = () => {
+      latest.current = { ...defaults, ...read() }
+      setState(latest.current)
+    }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
     // `defaults` is a literal declared at the call site; re-subscribing on every
@@ -24,18 +30,17 @@ export function useUrlState(defaults: UrlState) {
 
   const patch = useCallback(
     (next: Partial<UrlState>, { push = false } = {}) => {
-      setState((prev) => {
-        const merged: UrlState = { ...prev }
-        for (const [k, v] of Object.entries(next)) merged[k] = v ?? ''
-        const params = new URLSearchParams()
-        for (const [k, v] of Object.entries(merged)) {
-          if (v && v !== defaults[k]) params.set(k, v)
-        }
-        const qs = params.toString()
-        const url = qs ? `?${qs}` : window.location.pathname
-        window.history[push ? 'pushState' : 'replaceState'](null, '', url)
-        return merged
-      })
+      const merged: UrlState = { ...latest.current }
+      for (const [k, v] of Object.entries(next)) merged[k] = v ?? ''
+      const params = new URLSearchParams()
+      for (const [k, v] of Object.entries(merged)) {
+        if (v && v !== defaults[k]) params.set(k, v)
+      }
+      const qs = params.toString()
+      const url = qs ? `?${qs}` : window.location.pathname
+      window.history[push ? 'pushState' : 'replaceState'](null, '', url)
+      latest.current = merged
+      setState(merged)
     },
     [defaults],
   )

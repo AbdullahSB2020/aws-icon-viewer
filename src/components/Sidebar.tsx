@@ -1,5 +1,5 @@
-import { Boxes, Grid3x3, Layers, Package } from 'lucide-react'
-import type { Family } from '../types'
+import { Boxes, Grid3x3, Layers, Package, Star } from 'lucide-react'
+import type { Family, SidebarView } from '../types'
 import { families } from '../data/manifest'
 
 const FAMILY_ICON: Record<Family, typeof Package> = {
@@ -10,22 +10,33 @@ const FAMILY_ICON: Record<Family, typeof Package> = {
 }
 
 interface Props {
-  family: Family | 'all'
+  family: SidebarView
   category: string
   total: number
-  onSelect: (family: Family | 'all', category: string) => void
+  favoriteCount: number
+  onSelect: (family: SidebarView, category: string) => void
 }
 
-export function Sidebar({ family, category, total, onSelect }: Props) {
+export function Sidebar({ family, category, total, favoriteCount, onSelect }: Props) {
   return (
     <nav className="flex w-60 shrink-0 flex-col gap-5 overflow-y-auto border-r border-zinc-200 p-3 text-sm dark:border-zinc-800">
-      <Row
-        label="All icons"
-        count={total}
-        active={family === 'all'}
-        onClick={() => onSelect('all', 'all')}
-        bold
-      />
+      <div className="space-y-0.5">
+        <Row
+          label="All icons"
+          count={total}
+          active={family === 'all'}
+          onClick={() => onSelect('all', 'all')}
+          bold
+        />
+        <Row
+          label="Favorites"
+          count={favoriteCount}
+          active={family === 'favorites'}
+          onClick={() => onSelect('favorites', 'all')}
+          icon={<Star className="size-3.5 shrink-0" />}
+          bold
+        />
+      </div>
 
       {families.map((f) => {
         const Icon = FAMILY_ICON[f.id]
