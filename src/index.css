@@ -1,0 +1,80 @@
+@import 'tailwindcss';
+
+/* Class-based dark mode so the toggle wins over the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-aws: #ff9900;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+  }
+  /* Keyboard-only focus rings; mouse clicks stay quiet. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-aws;
+  }
+}
+
+@utility card-skip {
+  /* Lets the browser skip layout/paint for off-screen cards — the cheap
+     two-line alternative to virtualizing 800 grid cells. */
+  content-visibility: auto;
+  contain-intrinsic-size: 150px 172px;
+}
+
+/* Checkerboard so white-on-white icons stay visible in light mode. */
+@utility checker {
+  background-image:
+    linear-gradient(45deg, rgb(0 0 0 / 0.04) 25%, transparent 25%),
+    linear-gradient(-45deg, rgb(0 0 0 / 0.04) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgb(0 0 0 / 0.04) 75%),
+    linear-gradient(-45deg, transparent 75%, rgb(0 0 0 / 0.04) 75%);
+  background-size: 12px 12px;
+  background-position:
+    0 0,
+    0 6px,
+    6px -6px,
+    -6px 0;
+}
+
+/* ---- diagram editor canvas ---- */
+.diagram-edit [data-node],
+.diagram-edit [data-group] {
+  cursor: grab;
+}
+.diagram-edit [data-edge] {
+  cursor: pointer;
+}
+.diagram-edit[data-tool='connect'] [data-node],
+.diagram-edit[data-tool='connect'] [data-group] {
+  cursor: crosshair;
+}
+/* Quiet outline on whatever the pointer is over; hidden mid-drag so it doesn't flicker along. */
+.diagram-edit .hov {
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+  pointer-events: none;
+}
+.diagram-edit:not(.is-dragging) [data-node]:hover > .hov,
+.diagram-edit:not(.is-dragging) [data-group]:hover > .hov {
+  opacity: 0.55;
+}
+/* Dragged items float above the canvas. */
+.diagram-edit .lift {
+  filter: drop-shadow(0 10px 18px rgb(15 23 42 / 0.18)) drop-shadow(0 2px 4px rgb(15 23 42 / 0.12));
+}
+/* While dragging or resizing, the cursor stays put wherever the pointer wanders. */
+html[data-drag-cursor],
+html[data-drag-cursor] * {
+  cursor: var(--drag-cursor) !important;
+  user-select: none !important;
+}

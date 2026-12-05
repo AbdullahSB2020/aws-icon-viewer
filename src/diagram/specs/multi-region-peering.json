@@ -1,0 +1,128 @@
+{
+  "title": "Multi-Region — Transit Gateway peering",
+  "theme": "light",
+  "direction": "down",
+  "nodes": [
+    {
+      "id": "r53",
+      "icon": "Amazon Route 53",
+      "label": "Amazon Route 53"
+    },
+    {
+      "id": "cf",
+      "icon": "Amazon CloudFront",
+      "label": "Amazon CloudFront"
+    },
+    {
+      "id": "asgA",
+      "icon": "resource:Amazon EC2 Auto Scaling",
+      "label": "EC2 Autoscaling Group"
+    },
+    {
+      "id": "attA",
+      "icon": "AWS Transit Gateway Attachment",
+      "label": "VPC Attachment"
+    },
+    {
+      "id": "tgwA",
+      "icon": "AWS Transit Gateway",
+      "label": "AWS Transit Gateway"
+    },
+    {
+      "id": "asgB",
+      "icon": "resource:Amazon EC2 Auto Scaling",
+      "label": "EC2 Autoscaling Group"
+    },
+    {
+      "id": "attB",
+      "icon": "AWS Transit Gateway Attachment",
+      "label": "VPC Attachment"
+    },
+    {
+      "id": "tgwB",
+      "icon": "AWS Transit Gateway",
+      "label": "AWS Transit Gateway"
+    }
+  ],
+  "edges": [
+    {
+      "from": "tgwA",
+      "to": "tgwB",
+      "label": "Transit Gateway Peering"
+    },
+    [
+      "attA",
+      "tgwA"
+    ],
+    [
+      "attB",
+      "tgwB"
+    ]
+  ],
+  "groups": [
+    {
+      "id": "cloud",
+      "label": "AWS Cloud",
+      "style": "cloud",
+      "contains": [
+        "r53",
+        "cf",
+        "regA",
+        "regB"
+      ]
+    },
+    {
+      "id": "regA",
+      "label": "Region A",
+      "style": "region",
+      "contains": [
+        "azA",
+        "attA",
+        "tgwA"
+      ]
+    },
+    {
+      "id": "azA",
+      "label": "Availability Zone",
+      "style": "availability-zone",
+      "contains": [
+        "vpcA"
+      ]
+    },
+    {
+      "id": "vpcA",
+      "label": "VPC",
+      "style": "vpc",
+      "contains": [
+        "asgA"
+      ]
+    },
+    {
+      "id": "regB",
+      "label": "Region B",
+      "style": "region",
+      "contains": [
+        "azB",
+        "attB",
+        "tgwB"
+      ]
+    },
+    {
+      "id": "azB",
+      "label": "Availability Zone",
+      "style": "availability-zone",
+      "contains": [
+        "vpcB"
+      ]
+    },
+    {
+      "id": "vpcB",
+      "label": "VPC",
+      "style": "vpc",
+      "contains": [
+        "asgB"
+      ]
+    }
+  ],
+  "heading": "Two Regions, peered through Transit Gateway"
+}

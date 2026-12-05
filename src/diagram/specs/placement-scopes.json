@@ -1,0 +1,11 @@
+{
+  "title": "Placement scopes",
+  "theme": "dark",
+  "background": "transparent",
+  "columns": 3,
+  "nodes": [
+    { "id": "az", "shape": "placement", "placement": "az" },
+    { "id": "regional", "shape": "placement", "placement": "regional" },
+    { "id": "global", "shape": "placement", "placement": "global" }
+  ]
+}

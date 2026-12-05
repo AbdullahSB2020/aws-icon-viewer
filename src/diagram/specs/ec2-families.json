@@ -1,0 +1,13 @@
+{
+  "title": "EC2 — Instance Families",
+  "direction": "rtl",
+  "theme": "dark",
+  "columns": 5,
+  "nodes": [
+    { "id": "gp", "shape": "card", "icon": "Amazon EC2", "color": "#3B82F6", "label": "General Purpose", "sub": "M · T\nأغراض عامة، توازن بين الموارد" },
+    { "id": "co", "shape": "card", "icon": "Amazon EC2", "color": "#F59E0B", "label": "Compute Optimized", "sub": "C\nمعالج قوي" },
+    { "id": "mo", "shape": "card", "icon": "Amazon EC2", "color": "#10B981", "label": "Memory Optimized", "sub": "R · X\nذاكرة كبيرة" },
+    { "id": "so", "shape": "card", "icon": "Amazon EC2", "color": "#A855F7", "label": "Storage Optimized", "sub": "I · D\nقراءة وكتابة سريعة" },
+    { "id": "ac", "shape": "card", "icon": "Amazon EC2", "color": "#EF4444", "label": "Accelerated Computing", "sub": "P · G\nGPU وذكاء اصطناعي" }
+  ]
+}

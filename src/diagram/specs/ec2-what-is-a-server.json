@@ -1,0 +1,13 @@
+{
+  "title": "EC2 — من سيرفر فعلي إلى سيرفر افتراضي",
+  "direction": "rtl",
+  "theme": "dark",
+  "nodes": [
+    { "id": "hw", "icon": "Server", "label": "سيرفر فعلي", "sub": "Physical Server" },
+    { "id": "nitro", "icon": "AWS Nitro Enclaves", "label": "طبقة العزل", "sub": "Nitro Hypervisor" },
+    { "id": "vm1", "icon": "Amazon EC2 Instance", "label": "Instance 1", "sub": "سيرفر افتراضي" },
+    { "id": "vm2", "icon": "Amazon EC2 Instance", "label": "Instance 2", "sub": "سيرفر افتراضي" }
+  ],
+  "edges": [["hw", "nitro"], ["nitro", "vm1"], ["nitro", "vm2"]],
+  "groups": [{ "id": "aws", "label": "AWS Cloud", "style": "cloud", "contains": ["hw", "nitro", "vm1", "vm2"] }]
+}

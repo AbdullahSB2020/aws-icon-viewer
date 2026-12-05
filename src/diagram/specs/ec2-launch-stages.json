@@ -1,0 +1,15 @@
+{
+  "title": "EC2 — مراحل إطلاق السيرفر",
+  "direction": "rtl",
+  "theme": "dark",
+  "nodes": [
+    { "id": "ami", "icon": "Amazon EC2 AMI", "label": "١ اختيار الـ AMI", "sub": "نظام التشغيل" },
+    { "id": "type", "icon": "Amazon EC2", "label": "٢ Instance Type", "sub": "حجم السيرفر" },
+    { "id": "net", "icon": "Virtual private cloud VPC", "label": "٣ الشبكة", "sub": "VPC + Subnet" },
+    { "id": "disk", "icon": "Amazon Elastic Block Store Volume", "label": "٤ التخزين", "sub": "EBS" },
+    { "id": "sg", "icon": "Firewall", "label": "٥ Security Group", "sub": "من يدخل السيرفر" },
+    { "id": "key", "icon": "Credentials", "label": "٦ Key Pair", "sub": "مفتاح الدخول" },
+    { "id": "run", "icon": "Amazon EC2 Instance", "label": "٧ Launch", "sub": "السيرفر يشتغل" }
+  ],
+  "edges": [["ami", "type"], ["type", "net"], ["net", "disk"], ["disk", "sg"], ["sg", "key"], ["key", "run"]]
+}

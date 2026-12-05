@@ -1,0 +1,13 @@
+{
+  "title": "EC2 — حساب التكلفة",
+  "direction": "rtl",
+  "theme": "dark",
+  "nodes": [
+    { "id": "od", "icon": "Amazon EC2 Instance", "label": "On-Demand", "sub": "تدفع بالساعة، بدون التزام" },
+    { "id": "sp", "icon": "Savings Plans", "label": "Savings Plans", "sub": "التزام ١–٣ سنوات، خصم" },
+    { "id": "spot", "icon": "Amazon EC2 Spot Instance", "label": "Spot", "sub": "أرخص، قابل للإيقاف" },
+    { "id": "ce", "icon": "AWS Cost Explorer", "label": "Cost Explorer", "sub": "تتبع الصرف" },
+    { "id": "bud", "icon": "AWS Budgets", "label": "Budgets", "sub": "تنبيه عند تجاوز الميزانية" }
+  ],
+  "edges": [["od", "ce"], ["sp", "ce"], ["spot", "ce"], ["ce", "bud"]]
+}

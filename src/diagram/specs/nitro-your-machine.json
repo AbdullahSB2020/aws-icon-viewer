@@ -1,0 +1,243 @@
+{
+  "title": "Nitro — what part of this machine is actually yours",
+  "direction": "rtl",
+  "theme": "dark",
+  "heading": "What part of this machine is actually yours?",
+  "caption": "You're not renting a fraction of a server that AWS partially uses for itself. You're renting hardware where the management runs on separate chips.",
+  "nodes": [
+    {
+      "id": "o1",
+      "icon": "Amazon EC2 Instance",
+      "label": "Guest"
+    },
+    {
+      "id": "o2",
+      "icon": "Amazon EC2 Instance",
+      "label": "Guest"
+    },
+    {
+      "id": "o3",
+      "icon": "Amazon EC2 Instance",
+      "label": "Guest"
+    },
+    {
+      "id": "ohyp",
+      "shape": "cores",
+      "color": "#EF4444",
+      "label": "Software hypervisor",
+      "sub": "networking + disk run on the host's own cores",
+      "cores": {
+        "total": 16,
+        "reserved": 6,
+        "reservedLabel": "Hypervisor",
+        "freeLabel": "Yours"
+      }
+    },
+    {
+      "id": "onic",
+      "icon": "Amazon VPC Elastic Network Interface",
+      "label": "NIC"
+    },
+    {
+      "id": "odisk",
+      "icon": "Disk",
+      "label": "NVMe drives"
+    },
+    {
+      "id": "n1",
+      "icon": "Amazon EC2 Instance",
+      "label": "Guest"
+    },
+    {
+      "id": "n2",
+      "icon": "Amazon EC2 Instance",
+      "label": "Guest"
+    },
+    {
+      "id": "n3",
+      "icon": "Amazon EC2 Instance",
+      "label": "Guest"
+    },
+    {
+      "id": "nhyp",
+      "shape": "cores",
+      "color": "#22C55E",
+      "label": "Thin hypervisor",
+      "sub": "CPU + memory only",
+      "cores": {
+        "total": 16,
+        "reserved": 1,
+        "reservedLabel": "Hypervisor",
+        "freeLabel": "Yours"
+      }
+    },
+    {
+      "id": "ncards",
+      "icon": "AWS IoT Hardware Board",
+      "label": "Nitro cards",
+      "sub": "network · EBS · NVMe · control"
+    },
+    {
+      "id": "nnic",
+      "icon": "Amazon VPC Elastic Network Interface",
+      "label": "NIC"
+    },
+    {
+      "id": "ndisk",
+      "icon": "Disk",
+      "label": "NVMe drives"
+    }
+  ],
+  "edges": [
+    [
+      "o1",
+      "ohyp"
+    ],
+    [
+      "o2",
+      "ohyp"
+    ],
+    [
+      "o3",
+      "ohyp"
+    ],
+    [
+      "ohyp",
+      "onic"
+    ],
+    [
+      "ohyp",
+      "odisk"
+    ],
+    [
+      "n1",
+      "ncards"
+    ],
+    [
+      "n2",
+      "ncards"
+    ],
+    [
+      "n3",
+      "ncards"
+    ],
+    [
+      "ncards",
+      "nnic"
+    ],
+    [
+      "ncards",
+      "ndisk"
+    ],
+    {
+      "from": "old",
+      "to": "nitro",
+      "label": "Nitro"
+    }
+  ],
+  "groups": [
+    {
+      "id": "old",
+      "label": "Before: software does the I/O",
+      "icon": "Server",
+      "color": "#EF4444",
+      "contains": [
+        "oguests",
+        "ohyp",
+        "onic",
+        "odisk"
+      ],
+      "style": "generic"
+    },
+    {
+      "id": "nitro",
+      "label": "Host",
+      "icon": "Server",
+      "color": "#ED7100",
+      "contains": [
+        "nguests",
+        "nhyp",
+        "ncards",
+        "nnic",
+        "ndisk"
+      ],
+      "style": "generic"
+    },
+    {
+      "id": "nguests",
+      "label": "Your instances",
+      "style": "ec2",
+      "contains": [
+        "n1",
+        "n2",
+        "n3"
+      ]
+    },
+    {
+      "id": "oguests",
+      "label": "Your instances",
+      "style": "ec2",
+      "contains": [
+        "o1",
+        "o2",
+        "o3"
+      ]
+    }
+  ],
+  "positions": {
+    "o1": {
+      "x": 664,
+      "y": 512
+    },
+    "o2": {
+      "x": 664,
+      "y": 399
+    },
+    "o3": {
+      "x": 664,
+      "y": 286
+    },
+    "ohyp": {
+      "x": 347,
+      "y": 289
+    },
+    "onic": {
+      "x": 263,
+      "y": 301
+    },
+    "odisk": {
+      "x": 228,
+      "y": 414
+    },
+    "n1": {
+      "x": 1440,
+      "y": 464
+    },
+    "n2": {
+      "x": 1440,
+      "y": 351
+    },
+    "n3": {
+      "x": 1440,
+      "y": 238
+    },
+    "nhyp": {
+      "x": 1353,
+      "y": 601
+    },
+    "ncards": {
+      "x": 1178,
+      "y": 252
+    },
+    "nnic": {
+      "x": 1094,
+      "y": 249
+    },
+    "ndisk": {
+      "x": 1059,
+      "y": 362
+    }
+  },
+  "labels": true,
+  "background": "solid"
+}
